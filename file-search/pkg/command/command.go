@@ -3,6 +3,7 @@ package command
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -76,14 +77,8 @@ func RunSearch(cmd *cobra.Command, args []string) {
 	MatchName = ProcessCommaSeparated(MatchName)
 
 	// Check if hash field is requested in output fields
-	hasHashField := false
 	fields := GetFields(OutputFields)
-	for _, field := range fields {
-		if field == "hash" {
-			hasHashField = true
-			break
-		}
-	}
+	hasHashField := slices.Contains(fields, "hash")
 
 	// If no directories specified, use current directory
 	if len(Dirs) == 0 {
