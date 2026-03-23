@@ -9,9 +9,45 @@ import (
 	"github.com/foxgst/wd/file-search/pkg/scanner"
 )
 
+// Predefined extension collections
+var (
+	// IMG common image extensions
+	imgExtensions = []string{".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".tif", ".webp", ".heic", ".heif", ".raw"}
+	// WPS common WPS document extensions
+	wpsExtensions = []string{".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".wps", ".et", ".dps"}
+	// MSO common Microsoft Office document extensions
+	msoExtensions = []string{".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx"}
+)
+
+// expandPredefinedExtensions expands predefined extension collections like IMG and WPS
+func expandPredefinedExtensions(exts []string) []string {
+	var expanded []string
+	for _, e := range exts {
+		switch strings.ToUpper(e) {
+		case "IMG", ".IMG":
+			expanded = append(expanded, imgExtensions...)
+		case "WPS", ".WPS":
+			expanded = append(expanded, wpsExtensions...)
+		case "MSO", ".MSO":
+			expanded = append(expanded, msoExtensions...)
+		default:
+			// Ensure extension starts with a dot
+			if !strings.HasPrefix(e, ".") {
+				e = "." + e
+			}
+			expanded = append(expanded, e)
+		}
+	}
+	return expanded
+}
+
 // Filter filters files based on various criteria
 func Filter(files []scanner.FileInfo, includeExt, excludeExt, includeName, excludeName, matchName []string, minSize, maxSize string, modifiedAfter, modifiedBefore, modifiedWithin string) []scanner.FileInfo {
 	var filtered []scanner.FileInfo
+
+	// Expand predefined extension collections
+	includeExt = expandPredefinedExtensions(includeExt)
+	excludeExt = expandPredefinedExtensions(excludeExt)
 
 	// Pre-process absolute date filters
 	var afterTime, beforeTime time.Time
