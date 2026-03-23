@@ -11,6 +11,8 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"syscall"
+	"time"
 )
 
 // FileInfo represents file metadata
@@ -46,8 +48,13 @@ func Scan(dirs []string, hashAlg string, hashWidth int, hasHashField bool) ([]Fi
 				// Get creation time (platform-specific)
 				createdTime := fileInfo.ModTime().Unix()
 				if runtime.GOOS == "windows" {
-					// On Windows, we can get creation time using os.Stat
-					// This is a simplified approach, in real implementation we'd use Windows API
+					// On Windows, get creation time from file info
+					if winFileInfo, ok := fileInfo.Sys().(*syscall.Win32FileAttributeData); ok {
+						creationTime := time.Unix(0, winFileInfo.CreationTime.Nanoseconds())
+						createdTime = creationTime.Unix()
+					} else {
+						createdTime = fileInfo.ModTime().Unix()
+					}
 				}
 
 				// Calculate file hash only if requested
