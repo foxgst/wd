@@ -108,11 +108,6 @@ func RunSearch(cmd *cobra.Command, args []string) {
 	// Sort files
 	files = sorter.Sort(files, SortOption)
 
-	// Set default printUniqueDir to true for table format if not specified
-	if DisplayFormat == "table" && !PrintUniqueDir {
-		PrintUniqueDir = true
-	}
-
 	// Format and display results
 	formatter.Format(files, OutputFields, DisplayFormat, HashWidth, NameWidth, PrintUniqueDir, Colourful)
 
